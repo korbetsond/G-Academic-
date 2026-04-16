@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghurub life</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning-bg: #ffeaea;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+            --ghurub-color: #8e44ad; 
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            padding-bottom: 120px; 
+            color: var(--primary);
+            transition: background-color 0.5s ease;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--ghurub-color));
+            color: var(--white);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .title-line-1 { display: block; font-size: 3.5rem; font-weight: bold; margin-bottom: 5px; letter-spacing: 2px; }
+        .title-line-2 { display: block; font-size: 1.2rem; opacity: 0.8; font-style: italic; font-weight: 300; }
+
+        .container { max-width: 1250px; margin: 0 auto; }
+
+        .bottom-controls {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .view-btns { display: flex; gap: 10px; }
+        .btn-view { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: bold; }
+
+        .subject-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-right: 12px solid var(--accent);
+            transition: all 0.3s ease;
+        }
+
+        .subject-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .subject-title-area { display: flex; align-items: center; gap: 15px; }
+        .toggle-icon { font-size: 1.2rem; transition: transform 0.3s; color: var(--primary); }
+        .collapsed .toggle-icon { transform: rotate(180deg); }
+        .collapsed .card-content { display: none; }
+
+        .sub-code { 
+            background: #eee; 
+            padding: 2px 8px; 
+            border-radius: 5px; 
+            font-size: 0.75em; 
+            color: #555; 
+            margin-right: 10px;
+            font-family: monospace;
+            border: 1px solid #ddd;
+        }
+
+        .color-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            background: #f8f9fa;
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid #ddd;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: center; border-bottom: 1px solid #eee; }
+        th { background-color: #f8f9fa; font-size: 0.85rem; color: #666; font-weight: 600; }
+
+        .desc-input { display: block; margin-top: 5px; font-size: 0.75rem; border: none !important; border-bottom: 1px dashed #ccc !important; color: var(--accent); width: 100%; }
+        .row-completed td:nth-child(2) { text-decoration: line-through; color: #95a5a6; opacity: 0.6; }
+        .row-urgent { background-color: var(--warning-bg) !important; }
+
+        input[type="date"], input[type="number"], input[type="text"], textarea { padding: 8px; border: 1px solid #ddd; border-radius: 6px; width: 95%; background: transparent; }
+        textarea { width: 98%; height: 80px; margin-top: 15px; border: 1px dashed var(--accent); font-family: inherit; }
+
+        .btn-add { background-color: var(--accent); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 15px; }
+        .btn-delete { color: var(--danger); background: none; border: none; cursor: pointer; font-size: 1.3rem; }
+
+        .total-box { background: var(--success); color: white; padding: 8px 15px; border-radius: 8px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        #save-msg { color: var(--success); font-size: 1rem; font-weight: bold; display: none; }
+        
+        footer { text-align: center; margin: 20px 0; color: #7f8c8d; font-size: 0.9rem; opacity: 0.5; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <span class="title-line-1">Ghurub life</span>
+        <span class="title-line-2">Sorry academic life</span>
+    </header>
+
+    <div id="dashboard"></div>
+
+    <footer>&copy; 2026 Ghurub life</footer>
+</div>
+
+<div class="bottom-controls">
+    <div class="view-btns">
+        <button class="btn-view" onclick="toggleAll(false)">📖 إظهار الكل</button>
+        <button class="btn-view" onclick="toggleAll(true)">📑 إخفاء الكل</button>
+    </div>
+    
+    <div id="save-msg">✓ تم الحفظ</div>
+
+    <div class="color-selector">
+        <span>🎨 لون الخلفية:</span>
+        <input type="color" id="bg-color-picker" onchange="updatePageBg(this.value)">
+    </div>
+</div>
+
+<script>
+    const defaultSubjects = [
+        { id: 'ACBA118', name: 'التخطيط الاستراتيجي', type: 'standard' },
+        { id: 'ACIT182', name: 'التقنيات الناشئة', type: 'standard' },
+        { id: 'ACIT183', name: 'حوكمة تقنية المعلومات', type: 'standard' },
+        { id: 'ACDM110', name: 'مبادئ التسويق الرقمي', type: 'standard' },
+        { id: 'ACIT195', name: 'التدريب التطبيقي', type: 'training' }
+    ];
+
+    let customSchema = JSON.parse(localStorage.getItem('ghurubSchemaV2')) || {};
+    let subjectColors = JSON.parse(localStorage.getItem('ghurubColors')) || {};
+    let pageBgColor = localStorage.getItem('ghurubPageBg') || '#f4f7f6';
+
+    function initSchema() {
+        defaultSubjects.forEach(sub => {
+            if (!customSchema[sub.id]) {
+                const assessments = Array.from({length: 5}, (_, i) => ({ 
+                    id: `pa${i+1}`, 
+                    label: `التقييم الدوري ${i+1} (Periodic Assessment)`, 
+                    max: 4 
+                }));
+                let common = [{ id: 'assign', label: 'التكليف (Assignment)', max: 6 }, ...assessments, { id: 'forum', label: 'منتدى المادة (Course Forum)', max: 4 }];
+                customSchema[sub.id] = sub.type === 'training' ? [...common, { id: 'proj', label: 'المشروع (Project)', max: 30 }, { id: 'final', label: 'الاختبار النهائي (Final Exam)', max: 40 }] : [...common, { id: 'final', label: 'الاختبار النهائي (Final Exam)', max: 70 }];
+            }
+            if (!subjectColors[sub.id]) subjectColors[sub.id] = '#3498db';
+        });
+        document.body.style.backgroundColor = pageBgColor;
+        document.getElementById('bg-color-picker').value = pageBgColor;
+    }
+
+    function renderDashboard() {
+        const dashboard = document.getElementById('dashboard');
+        dashboard.innerHTML = '';
+        
+        defaultSubjects.forEach(sub => {
+            const schema = customSchema[sub.id];
+            const color = subjectColors[sub.id];
+            let rows = '';
+            schema.forEach((item, index) => {
+                const uid = `${sub.id}-${item.id}`;
+                rows += `
+                    <tr id="row-${uid}">
+                        <td><input type="checkbox" id="chk-${uid}" onchange="updateUI('${uid}'); saveData()"></td>
+                        <td style="text-align:right">
+                            <span contenteditable="true" onblur="updateLabel('${sub.id}', ${index}, this.innerText)">${item.label}</span>
+                            <input type="text" class="desc-input" id="desc-${uid}" oninput="saveData()" placeholder="الوصف...">
+                        </td>
+                        <td><input type="number" value="${item.max}" style="width:45px; text-align:center; border:none;" onchange="updateMax('${sub.id}', ${index}, this.value)"></td>
+                        <td><input type="date" id="date-${uid}" onchange="updateUI('${uid}'); saveData()"></td>
+                        <td><input type="number" id="score-${uid}" class="score-input-${sub.id}" oninput="calculateTotal('${sub.id}'); saveData()" step="0.1"></td>
+                        <td><input type="text" id="note-${uid}" oninput="saveData()" placeholder="ملاحظة..."></td>
+                        <td><button class="btn-delete" onclick="removeItem('${sub.id}', ${index})">×</button></td>
+                    </tr>
+                `;
+            });
+
+            dashboard.innerHTML += `
+                <div class="subject-card" id="card-${sub.id}" style="border-right-color: ${color}">
+                    <div class="subject-header" onclick="toggleCard('${sub.id}')">
+                        <div class="subject-title-area">
+                            <span class="toggle-icon">▼</span>
+                            <h2 style="margin:0;">
+                                <span class="sub-code">${sub.id}</span>${sub.name}
+                            </h2>
+                            <div class="color-selector" onclick="event.stopPropagation()">
+                                <input type="color" value="${color}" onchange="updateColor('${sub.id}', this.value)">
+                            </div>
+                        </div>
+                        <div class="total-box" onclick="event.stopPropagation()">المجموع: <span id="total-${sub.id}">0</span></div>
+                    </div>
+                    
+                    <div class="card-content" id="content-${sub.id}">
+                        <table>
+                            <thead><tr><th>تم</th><th>المتطلب Criteria</th><th>الدرجة</th><th>تاريخ الاستحقاق</th><th>درجتي</th><th>ملاحظاتي</th><th></th></tr></thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                        <button class="btn-add" onclick="addNewItem('${sub.id}')">+ إضافة متطلب جديد</button>
+                        <textarea id="course-note-${sub.id}" oninput="saveData()" placeholder="ملاحظات المادة العامة (أوقات المحاضرات، روابط...)"></textarea>
+                    </div>
+                </div>
+            `;
+        });
+        loadData();
+    }
+
+    function toggleCard(subId) {
+        document.getElementById(`card-${subId}`).classList.toggle('collapsed');
+    }
+
+    function toggleAll(shouldCollapse) {
+        defaultSubjects.forEach(sub => {
+            const card = document.getElementById(`card-${sub.id}`);
+            if (shouldCollapse) card.classList.add('collapsed');
+            else card.classList.remove('collapsed');
+        });
+    }
+
+    function updateColor(subId, newColor) {
+        subjectColors[subId] = newColor;
+        document.getElementById(`card-${subId}`).style.borderRightColor = newColor;
+        localStorage.setItem('ghurubColors', JSON.stringify(subjectColors));
+        saveData();
+    }
+
+    function updatePageBg(newColor) {
+        document.body.style.backgroundColor = newColor;
+        localStorage.setItem('ghurubPageBg', newColor);
+        saveData();
+    }
+
+    function updateLabel(subId, index, newText) {
+        customSchema[subId][index].label = newText;
+        localStorage.setItem('ghurubSchemaV2', JSON.stringify(customSchema));
+        saveData();
+    }
+
+    function updateMax(subId, index, newVal) {
+        customSchema[subId][index].max = parseFloat(newVal) || 0;
+        localStorage.setItem('ghurubSchemaV2', JSON.stringify(customSchema));
+        calculateTotal(subId);
+        saveData();
+    }
+
+    function addNewItem(subId) {
+        customSchema[subId].push({ id: 'custom-' + Date.now(), label: 'متطلب جديد', max: 0 });
+        localStorage.setItem('ghurubSchemaV2', JSON.stringify(customSchema));
+        renderDashboard();
+    }
+
+    function removeItem(subId, index) {
+        if(confirm('حذف هذا البند؟')) {
+            customSchema[subId].splice(index, 1);
+            localStorage.setItem('ghurubSchemaV2', JSON.stringify(customSchema));
+            renderDashboard();
+        }
+    }
+
+    function updateUI(uid) {
+        const row = document.getElementById(`row-${uid}`);
+        const chk = document.getElementById(`chk-${uid}`);
+        const dateInput = document.getElementById(`date-${uid}`);
+        if (!row || !chk) return;
+        if (chk.checked) { row.classList.add('row-completed'); row.classList.remove('row-urgent'); }
+        else {
+            row.classList.remove('row-completed');
+            if (dateInput?.value) {
+                const diff = Math.ceil((new Date(dateInput.value) - new Date().setHours(0,0,0,0)) / 86400000);
+                if (diff <= 5) row.classList.add('row-urgent'); else row.classList.remove('row-urgent');
+            }
+        }
+    }
+
+    function calculateTotal(subId) {
+        let total = 0;
+        document.querySelectorAll(`.score-input-${subId}`).forEach(i => total += parseFloat(i.value) || 0);
+        const display = document.getElementById(`total-${subId}`);
+        if(display) display.innerText = total.toFixed(1);
+    }
+
+    function saveData() {
+        const data = {};
+        document.querySelectorAll('input:not([type="color"]), textarea').forEach(el => {
+            if (el.id) data[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+        });
+        localStorage.setItem('ghurubDataV7', JSON.stringify(data));
+        const msg = document.getElementById('save-msg');
+        msg.style.display = 'block'; setTimeout(() => msg.style.display = 'none', 1200);
+    }
+
+    function loadData() {
+        const data = JSON.parse(localStorage.getItem('ghurubDataV7')) || {};
+        for (const id in data) {
+            const el = document.getElementById(id);
+            if (el) {
+                if (el.type === 'checkbox') el.checked = data[id]; else el.value = data[id];
+                if (id.startsWith('chk-') || id.startsWith('date-')) updateUI(id.split('-').slice(1).join('-'));
+            }
+        }
+        defaultSubjects.forEach(sub => calculateTotal(sub.id));
+    }
+
+    initSchema();
+    renderDashboard();
+</script>
+</body>
+</html>
